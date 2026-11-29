@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2018-2023, 2025 Bob Swift (rdswift)
+# Copyright (C) 2018-2023, 2025-2026 Bob Swift (rdswift)
 # Copyright (C) 2023 Ruud van Asseldonk (ruuda)
 #
 # This program is free software; you can redistribute it and/or modify
@@ -65,192 +65,193 @@ class ArtistVariablesPlugin:
         # Test for valid metadata node.
         # The 'artist-credit' key should always be there.
         # This check is to avoid a runtime error if it doesn't exist for some reason.
-        if 'artist-credit' in source_metadata:
-            # Initialize variables to default values
-            sort_pri_artist = ''
-            sort_pri_artist_cred = ''
-            std_artist = ''
-            cred_artist = ''
-            sort_artist = ''
-            cred_sort_artist = ''
-            legal_artist = ''
-            alias_artist = ''
-            alias_sort_artist = ''
-            additional_std_artist = ''
-            additional_cred_artist = ''
-            additional_sort_artist = ''
-            additional_cred_sort_artist = ''
-            additional_legal_artist = ''
-            additional_alias_artist = ''
-            additional_alias_sort_artist = ''
-            std_artist_list = []
-            cred_artist_list = []
-            sort_artist_list = []
-            cred_sort_artist_list = []
-            legal_artist_list = []
-            alias_artist_list = []
-            alias_artist_sort_list = []
-            artist_count = 0
-            artist_ids = []
-            artist_types = []
-            artist_join_phrases = []
-
-            locales = self.api.global_config.setting['translation_locales']
-            process_locales = bool(self.api.global_config.setting['translate_artist_names'] and locales)
-
-            for artist_credit in source_metadata['artist-credit']:
-                # Initialize temporary variables for each loop.
-                temp_std_name = ''
-                temp_sort_name = ''
-                temp_cred_name = ''
-                temp_cred_sort_name = ''
-                temp_legal_name = ''
-                temp_legal_sort_name = ''
-                temp_phrase = ''
-                temp_id = ''
-                temp_type = ''
-                temp_alias_name = ''
-                temp_alias_sort = ''
-                # Check if there is a 'joinphrase' specified.
-                if 'joinphrase' in artist_credit:
-                    temp_phrase = artist_credit['joinphrase']
-                else:
-                    self.metadata_error(album_id, 'artist-credit.joinphrase', source_type)
-                # Check if there is a 'name' specified.
-                if 'name' in artist_credit:
-                    temp_cred_name = artist_credit['name']
-                else:
-                    self.metadata_error(album_id, 'artist-credit.name', source_type)
-                # Check if there is an 'artist' specified.
-                if 'artist' in artist_credit:
-                    if 'id' in artist_credit['artist']:
-                        temp_id = artist_credit['artist']['id']
-                    else:
-                        self.metadata_error(album_id, 'artist-credit.artist.id', source_type)
-                    if 'name' in artist_credit['artist']:
-                        temp_std_name = artist_credit['artist']['name']
-                    else:
-                        self.metadata_error(album_id, 'artist-credit.artist.name', source_type)
-                    if 'sort-name' in artist_credit['artist']:
-                        temp_sort_name = artist_credit['artist']['sort-name']
-                        temp_cred_sort_name = temp_sort_name
-                    else:
-                        self.metadata_error(album_id, 'artist-credit.artist.sort-name', source_type)
-                    if 'type' in artist_credit['artist']:
-                        temp_type = artist_credit['artist']['type']
-                    else:
-                        self.metadata_error(album_id, 'artist-credit.artist.type', source_type)
-                    if 'aliases' in artist_credit['artist']:
-                        aliases = {}
-                        for item in artist_credit['artist']['aliases']:
-                            if 'type-id' in item and item['type-id'] == ID_ALIASES_LEGAL_NAME:
-                                if 'ended' in item and not item['ended']:
-                                    if 'name' in item:
-                                        temp_legal_name = item['name']
-                                    if 'sort-name' in item:
-                                        temp_legal_sort_name = item['sort-name']
-                            if 'type-id' in item and item['type-id'] == ID_ALIASES_ARTIST_NAME:
-                                if 'name' in item and 'sort-name' in item and str(item['name']).lower() == temp_cred_name.lower():
-                                    temp_cred_sort_name = item['sort-name']
-                            if process_locales and 'locale' in item and item['locale']:
-                                aliases[item['locale']] = item
-                        if process_locales:
-                            for locale in locales:
-                                if locale in aliases:
-                                    temp_alias_name = aliases[locale]['name']
-                                    temp_alias_sort = aliases[locale]['sort-name']
-                                    break
-                    tag_list = []
-                    if self.api.global_config.setting['max_genres']:
-                        for tag_type in ['user-genres', 'genres', 'user-tags', 'tags']:
-                            if tag_type in artist_credit['artist']:
-                                for item in sorted(sorted(artist_credit['artist'][tag_type], key=itemgetter('name')), key=itemgetter('count'), reverse=True):
-                                    if item['count'] > 0:
-                                        tag_list.append(item['name'])
-                        tag_list = tag_list[:self.api.global_config.setting['max_genres']]
-                else:
-                    # No 'artist' specified.  Log as an error.
-                    self.metadata_error(album_id, 'artist-credit.artist', source_type)
-
-                std_artist += temp_std_name + temp_phrase
-                cred_artist += temp_cred_name + temp_phrase
-                sort_artist += temp_sort_name + temp_phrase
-                cred_sort_artist += temp_cred_sort_name + temp_phrase
-                artist_types.append(temp_type if temp_type else 'unknown',)
-                artist_join_phrases.append(temp_phrase if temp_phrase else '\u200B',)
-                if temp_legal_name:
-                    legal_artist += temp_legal_name + temp_phrase
-                    legal_artist_list.append(temp_legal_name,)
-                else:
-                    # Use standardized name for combined string if legal name not available
-                    legal_artist += temp_std_name + temp_phrase
-                    na = temp_std_name if self.use_standard_legal_name else self.legal_name_text
-                    legal_artist_list.append(na,)
-                if process_locales:
-                    if temp_alias_name:
-                        alias_artist += temp_alias_name + temp_phrase
-                        alias_artist_list.append(temp_alias_name,)
-                    else:
-                        # Use standardized name for combined string if alias name not available
-                        alias_artist += temp_std_name + temp_phrase
-                        na = temp_std_name if self.use_standard_alias_name else self.alias_name_text
-                        alias_artist_list.append(na,)
-                    if temp_alias_sort:
-                        alias_sort_artist += temp_alias_sort + temp_phrase
-                        alias_artist_sort_list.append(temp_alias_sort,)
-                    else:
-                        # Use standardized name for combined string if alias sort name not available
-                        alias_sort_artist += temp_sort_name + temp_phrase
-                        na = temp_sort_name if self.use_standard_alias_sort else self.alias_sort_text
-                        alias_artist_sort_list.append(na,)
-                if temp_std_name:
-                    std_artist_list.append(temp_std_name,)
-                if temp_sort_name:
-                    sort_artist_list.append(temp_sort_name,)
-                if temp_cred_name:
-                    cred_artist_list.append(temp_cred_name,)
-                if temp_cred_sort_name:
-                    cred_sort_artist_list.append(temp_cred_sort_name,)
-                if temp_id:
-                    artist_ids.append(temp_id,)
-                if artist_count < 1:
-                    if temp_id:
-                        destination_metadata['~artists_{0}_primary_id'.format(source_type,)] = temp_id
-                    destination_metadata['~artists_{0}_primary_std'.format(source_type,)] = temp_std_name
-                    destination_metadata['~artists_{0}_primary_cred'.format(source_type,)] = temp_cred_name
-                    destination_metadata['~artists_{0}_primary_sort'.format(source_type,)] = temp_sort_name
-                    destination_metadata['~artists_{0}_primary_cred_sort'.format(source_type,)] = temp_cred_sort_name
-                    destination_metadata['~artists_{0}_primary_legal'.format(source_type,)] = temp_legal_name
-                    destination_metadata['~artists_{0}_primary_sort_legal'.format(source_type,)] = temp_legal_sort_name
-                    sort_pri_artist += temp_sort_name + temp_phrase
-                    sort_pri_artist_cred += temp_cred_sort_name + temp_phrase
-                    if tag_list and source_type == 'album':
-                        destination_metadata['~artists_{0}_primary_tags'.format(source_type,)] = tag_list
-                else:
-                    sort_pri_artist += temp_std_name + temp_phrase
-                    additional_std_artist += temp_std_name + temp_phrase
-                    additional_cred_artist += temp_cred_name + temp_phrase
-                    additional_sort_artist += temp_sort_name + temp_phrase
-                    if temp_legal_name:
-                        additional_legal_artist += temp_legal_name + temp_phrase
-                    else:
-                        additional_legal_artist += temp_std_name + temp_phrase
-                    if temp_cred_sort_name:
-                        additional_cred_sort_artist += temp_cred_sort_name + temp_phrase
-                        sort_pri_artist_cred += temp_cred_sort_name + temp_phrase
-                    else:
-                        additional_cred_sort_artist += temp_sort_name + temp_phrase
-                        sort_pri_artist_cred += temp_sort_name + temp_phrase
-                    if temp_alias_name:
-                        additional_alias_artist += temp_alias_name + temp_phrase
-                        additional_alias_sort_artist += temp_alias_sort + temp_phrase
-                    else:
-                        additional_alias_artist += temp_std_name + temp_phrase
-                        additional_alias_sort_artist += temp_sort_name + temp_phrase
-                artist_count += 1
-        else:
+        if 'artist-credit' not in source_metadata:
             # No valid metadata found.  Log as error.
             self.metadata_error(album_id, 'artist-credit', source_type)
+            return
+
+        # Initialize variables to default values
+        sort_pri_artist = ''
+        sort_pri_artist_cred = ''
+        std_artist = ''
+        cred_artist = ''
+        sort_artist = ''
+        cred_sort_artist = ''
+        legal_artist = ''
+        alias_artist = ''
+        alias_sort_artist = ''
+        additional_std_artist = ''
+        additional_cred_artist = ''
+        additional_sort_artist = ''
+        additional_cred_sort_artist = ''
+        additional_legal_artist = ''
+        additional_alias_artist = ''
+        additional_alias_sort_artist = ''
+        std_artist_list = []
+        cred_artist_list = []
+        sort_artist_list = []
+        cred_sort_artist_list = []
+        legal_artist_list = []
+        alias_artist_list = []
+        alias_artist_sort_list = []
+        artist_count = 0
+        artist_ids = []
+        artist_types = []
+        artist_join_phrases = []
+
+        locales = self.api.global_config.setting['translation_locales']
+        process_locales = bool(self.api.global_config.setting['translate_artist_names'] and locales)
+
+        for artist_credit in source_metadata['artist-credit']:
+            # Initialize temporary variables for each loop.
+            temp_std_name = ''
+            temp_sort_name = ''
+            temp_cred_name = ''
+            temp_cred_sort_name = ''
+            temp_legal_name = ''
+            temp_legal_sort_name = ''
+            temp_phrase = ''
+            temp_id = ''
+            temp_type = ''
+            temp_alias_name = ''
+            temp_alias_sort = ''
+            # Check if there is a 'joinphrase' specified.
+            if 'joinphrase' in artist_credit:
+                temp_phrase = artist_credit['joinphrase']
+            else:
+                self.metadata_error(album_id, 'artist-credit.joinphrase', source_type)
+            # Check if there is a 'name' specified.
+            if 'name' in artist_credit:
+                temp_cred_name = artist_credit['name']
+            else:
+                self.metadata_error(album_id, 'artist-credit.name', source_type)
+            # Check if there is an 'artist' specified.
+            if 'artist' in artist_credit:
+                if 'id' in artist_credit['artist']:
+                    temp_id = artist_credit['artist']['id']
+                else:
+                    self.metadata_error(album_id, 'artist-credit.artist.id', source_type)
+                if 'name' in artist_credit['artist']:
+                    temp_std_name = artist_credit['artist']['name']
+                else:
+                    self.metadata_error(album_id, 'artist-credit.artist.name', source_type)
+                if 'sort-name' in artist_credit['artist']:
+                    temp_sort_name = artist_credit['artist']['sort-name']
+                    temp_cred_sort_name = temp_sort_name
+                else:
+                    self.metadata_error(album_id, 'artist-credit.artist.sort-name', source_type)
+                if 'type' in artist_credit['artist']:
+                    temp_type = artist_credit['artist']['type']
+                else:
+                    self.metadata_error(album_id, 'artist-credit.artist.type', source_type)
+                if 'aliases' in artist_credit['artist']:
+                    aliases = {}
+                    for item in artist_credit['artist']['aliases']:
+                        if 'type-id' in item and item['type-id'] == ID_ALIASES_LEGAL_NAME:
+                            if 'ended' in item and not item['ended']:
+                                if 'name' in item:
+                                    temp_legal_name = item['name']
+                                if 'sort-name' in item:
+                                    temp_legal_sort_name = item['sort-name']
+                        if 'type-id' in item and item['type-id'] == ID_ALIASES_ARTIST_NAME:
+                            if 'name' in item and 'sort-name' in item and str(item['name']).lower() == temp_cred_name.lower():
+                                temp_cred_sort_name = item['sort-name']
+                        if process_locales and 'locale' in item and item['locale']:
+                            aliases[item['locale']] = item
+                    if process_locales:
+                        for locale in locales:
+                            if locale in aliases:
+                                temp_alias_name = aliases[locale]['name']
+                                temp_alias_sort = aliases[locale]['sort-name']
+                                break
+                tag_list = []
+                if self.api.global_config.setting['max_genres']:
+                    for tag_type in ['user-genres', 'genres', 'user-tags', 'tags']:
+                        if tag_type in artist_credit['artist']:
+                            for item in sorted(sorted(artist_credit['artist'][tag_type], key=itemgetter('name')), key=itemgetter('count'), reverse=True):
+                                if item['count'] > 0:
+                                    tag_list.append(item['name'])
+                    tag_list = tag_list[:self.api.global_config.setting['max_genres']]
+            else:
+                # No 'artist' specified.  Log as an error.
+                self.metadata_error(album_id, 'artist-credit.artist', source_type)
+
+            std_artist += temp_std_name + temp_phrase
+            cred_artist += temp_cred_name + temp_phrase
+            sort_artist += temp_sort_name + temp_phrase
+            cred_sort_artist += temp_cred_sort_name + temp_phrase
+            artist_types.append(temp_type if temp_type else 'unknown',)
+            artist_join_phrases.append(temp_phrase if temp_phrase else '\u200B',)
+            if temp_legal_name:
+                legal_artist += temp_legal_name + temp_phrase
+                legal_artist_list.append(temp_legal_name,)
+            else:
+                # Use standardized name for combined string if legal name not available
+                legal_artist += temp_std_name + temp_phrase
+                na = temp_std_name if self.use_standard_legal_name else self.legal_name_text
+                legal_artist_list.append(na,)
+            if process_locales:
+                if temp_alias_name:
+                    alias_artist += temp_alias_name + temp_phrase
+                    alias_artist_list.append(temp_alias_name,)
+                else:
+                    # Use standardized name for combined string if alias name not available
+                    alias_artist += temp_std_name + temp_phrase
+                    na = temp_std_name if self.use_standard_alias_name else self.alias_name_text
+                    alias_artist_list.append(na,)
+                if temp_alias_sort:
+                    alias_sort_artist += temp_alias_sort + temp_phrase
+                    alias_artist_sort_list.append(temp_alias_sort,)
+                else:
+                    # Use standardized name for combined string if alias sort name not available
+                    alias_sort_artist += temp_sort_name + temp_phrase
+                    na = temp_sort_name if self.use_standard_alias_sort else self.alias_sort_text
+                    alias_artist_sort_list.append(na,)
+            if temp_std_name:
+                std_artist_list.append(temp_std_name,)
+            if temp_sort_name:
+                sort_artist_list.append(temp_sort_name,)
+            if temp_cred_name:
+                cred_artist_list.append(temp_cred_name,)
+            if temp_cred_sort_name:
+                cred_sort_artist_list.append(temp_cred_sort_name,)
+            if temp_id:
+                artist_ids.append(temp_id,)
+            if artist_count < 1:
+                if temp_id:
+                    destination_metadata['~artists_{0}_primary_id'.format(source_type,)] = temp_id
+                destination_metadata['~artists_{0}_primary_std'.format(source_type,)] = temp_std_name
+                destination_metadata['~artists_{0}_primary_cred'.format(source_type,)] = temp_cred_name
+                destination_metadata['~artists_{0}_primary_sort'.format(source_type,)] = temp_sort_name
+                destination_metadata['~artists_{0}_primary_cred_sort'.format(source_type,)] = temp_cred_sort_name
+                destination_metadata['~artists_{0}_primary_legal'.format(source_type,)] = temp_legal_name
+                destination_metadata['~artists_{0}_primary_sort_legal'.format(source_type,)] = temp_legal_sort_name
+                sort_pri_artist += temp_sort_name + temp_phrase
+                sort_pri_artist_cred += temp_cred_sort_name + temp_phrase
+                if tag_list and source_type == 'album':
+                    destination_metadata['~artists_{0}_primary_tags'.format(source_type,)] = tag_list
+            else:
+                sort_pri_artist += temp_std_name + temp_phrase
+                additional_std_artist += temp_std_name + temp_phrase
+                additional_cred_artist += temp_cred_name + temp_phrase
+                additional_sort_artist += temp_sort_name + temp_phrase
+                if temp_legal_name:
+                    additional_legal_artist += temp_legal_name + temp_phrase
+                else:
+                    additional_legal_artist += temp_std_name + temp_phrase
+                if temp_cred_sort_name:
+                    additional_cred_sort_artist += temp_cred_sort_name + temp_phrase
+                    sort_pri_artist_cred += temp_cred_sort_name + temp_phrase
+                else:
+                    additional_cred_sort_artist += temp_sort_name + temp_phrase
+                    sort_pri_artist_cred += temp_sort_name + temp_phrase
+                if temp_alias_name:
+                    additional_alias_artist += temp_alias_name + temp_phrase
+                    additional_alias_sort_artist += temp_alias_sort + temp_phrase
+                else:
+                    additional_alias_artist += temp_std_name + temp_phrase
+                    additional_alias_sort_artist += temp_sort_name + temp_phrase
+            artist_count += 1
 
         additional_std_artist_list = std_artist_list[1:]
         additional_cred_artist_list = cred_artist_list[1:]
