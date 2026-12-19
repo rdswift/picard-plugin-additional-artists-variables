@@ -1,5 +1,5 @@
 "manifest.description" = "This plugin provides specialized album and track variables for use in naming scripts."
-"manifest.long_description" = "This plugin provides specialized album and track variables for use in naming scripts."
+"manifest.long_description" = "This plugin provides specialized album and track variables for use in naming scripts.\n\n<!--\nTranslators, please add a line after this comment to credit your translation such as:\n\n*Translated by {your name}*\n-->\n"
 "manifest.name" = "Additional Artists Variables"
 
 "qt.AdditionalArtistsVariablesOptionsPage.page.text" = "These settings will determine the text to use for missing artist information in the `*_legal_multi`, `*_alias_multi` and `*_alias_sort_multi` multi-value variables. You can use either the standarized name as the replacement, or specify the text to use. The default text is \"n/a\", but can be changed to a different value (including an empty string) as required."
