@@ -1,25 +1,20 @@
-uuid = "2eae631a-1696-4bdc-841f-f75aaa3ae294"
-name = "Additional Artists Variables"
-authors = ["Bob Swift"]
-description = "This plugin provides specialized album and track variables for use in naming scripts."
 api = ['3.0']
+authors = ["Bob Swift"]
+categories = ["metadata"]
+description = "This plugin provides specialized album and track variables for use in naming scripts."
+homepage = "https://picard-plugins-user-guides.readthedocs.io/en/latest/additional_artists_variables/user_guide.html"
 license = "GPL-2.0-or-later"
 license_url = "https://www.gnu.org/licenses/gpl-2.0.html"
 long_description = "This plugin provides specialized album and track variables for use in naming scripts."
-categories = ["metadata"]
-homepage = "https://picard-plugins-user-guides.readthedocs.io/en/latest/additional_artists_variables/user_guide.html"
+name = "Additional Artists Variables"
 report_bugs_to = "https://github.com/rdswift/picard-plugin-additional-artists-variables/issues"
-
-
-[name_i18n]
-de = "Zusätzliche Künstlervariablen"
-fr = "Variables supplémentaires relatives aux artistes"
-zh_CN = "附加艺术家变量"
+uuid = "2eae631a-1696-4bdc-841f-f75aaa3ae294"
 
 [description_i18n]
 de = "Dieses Plugin stellt spezielle Album- und Titelvariablen für die Verwendung in Benennungsskripten bereit."
 fr = "Ce plugin fournit des variables spécifiques aux albums et aux pistes, destinées à être utilisées dans les scripts de nommage."
 zh_CN = "此插件为文件命名脚本提供专门的专辑和音轨变量。"
+sr = "Овај додатак обезбеђује специјализоване променљиве албума и нумере предвиђене за употребу у скриптама за именовање."
 
 [long_description_i18n]
 de = """
@@ -29,5 +24,13 @@ direkter Ersatz für das Plugin „Album Artist Extension“ verwendet werden ka
 bereitgestellt werden.  Bei einem Wechsel zu diesem Plugin müssen daher Änderungen an bestehenden Skripten vorgenommen werden.
 """
 
-fr = "Ce plugin fournit des variables spécifiques aux albums et aux pistes, destinées à être utilisées dans les scripts de nommage."
+fr = "Ce plugin fournit des variables spécifiques aux albums et aux pistes, destinées à être utilisées dans les scripts de nommage.\n\n*Traduit à l'aide de DeepL*"
 zh_CN = "此插件为文件命名脚本提供专门的专辑和音轨变量。"
+sr = "Овај додатак обезбеђује специјализоване променљиве албума и нумере предвиђене за употребу у скриптама за именовање.\n\n*Превео Иван Пешић*"
+
+[name_i18n]
+de = "Zusätzliche Künstlervariablen"
+fr = "Variables supplémentaires relatives aux artistes"
+zh_CN = "附加艺术家变量"
+sr = "Додатне променљиве уметника"
+

@@ -1,6 +1,7 @@
 "manifest.description" = "Овај додатак обезбеђује специјализоване променљиве албума и нумере предвиђене за употребу у скриптама за именовање."
-"manifest.long_description" = "Овај додатак обезбеђује специјализоване променљиве албума и нумере предвиђене за употребу у скриптама за именовање.\n\n<!--\nTranslators, please add a line after this comment to credit your translation such as:\n\n*Translated by {your name}*\n-->\n*Превео Иван Пешић*\n"
+"manifest.long_description" = "Овај додатак обезбеђује специјализоване променљиве албума и нумере предвиђене за употребу у скриптама за именовање."
 "manifest.name" = "Додатне променљиве уметника"
+"manifest.translator" = "Превео Иван Пешић"
 "qt.AdditionalArtistsVariablesOptionsPage.page.text" = "Ова подешавања одређују текст који ће се користити за информације о уметнику које недостају у променљивама вишеструких вредности `*_legal_multi`, `*_alias_multi` и `*_alias_sort_multi`. Као замену можете да користите или стандардизовано име, или да наведете текст који ће се користити. Подразумевани текст је „n/a“, али по потреби може да се промени на неку другу вредност (укључујући и празан стринг)."
 "qt.AdditionalArtistsVariablesOptionsPage.page.title" = "Додатне променљиве уметника"
 "qt.AdditionalArtistsVariablesOptionsPage.rb.use_special_name.title" = "Користи дефинисани текст"
