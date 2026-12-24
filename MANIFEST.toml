@@ -9,6 +9,7 @@ long_description = "This plugin provides specialized album and track variables f
 name = "Additional Artists Variables"
 report_bugs_to = "https://github.com/rdswift/picard-plugin-additional-artists-variables/issues"
 uuid = "2eae631a-1696-4bdc-841f-f75aaa3ae294"
+interfaces = ["qt-gui"]
 
 [description_i18n]
 de = "Dieses Plugin stellt spezielle Album- und Titelvariablen für die Verwendung in Benennungsskripten bereit."
